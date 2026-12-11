@@ -9,6 +9,7 @@ import {
   hasTextSelectionWithin,
   isHorizontallyScrollableElement,
   listenToGesture,
+  resolveSingleStartTouch,
 } from "./gesture-dom.js";
 import { useHorizontalDismissDrag } from "./use-horizontal-dismiss-drag.js";
 import {
@@ -731,17 +732,17 @@ export function SidebarInsetSwipe({
 
   const startTouchSwipe = React.useCallback(
     (event: TouchEvent) => {
+      const touch = resolveSingleStartTouch(event);
       if (
+        touch === null ||
         event.defaultPrevented ||
-        event.touches.length !== 1 ||
         !isSidebarInsetSwipeTarget(event.target) ||
         shouldIgnoreSidebarSwipeTarget(event.target)
       ) {
         return;
       }
 
-      const touch = event.touches.item(0);
-      if (touch == null || touch.clientX < browserNavigationEdgeGuardPx()) {
+      if (touch.clientX < browserNavigationEdgeGuardPx()) {
         return;
       }
 
